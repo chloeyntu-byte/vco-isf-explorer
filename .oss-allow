@@ -36,3 +36,7 @@ isf_tool/server.py:token[=]"\s*\+\s*urllib\.parse\.quote\(
 tests/test_followup_core.py:^18\.1\.0\.001$
 # Synthetic header used by generated/manual acquisition equivalence tests, not a network address.
 tests/test_generated_thermal.py:^18\.1\.0\.001$
+
+# The project's own public lab site (custom domain of the former pages.dev address).
+README.md:rf-fieldwork\.com
+README.zh-CN.md:rf-fieldwork\.com

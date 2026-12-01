@@ -97,8 +97,8 @@ For release checks, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## RF-FIELDWORK
 
-- Lab home (all tools, narrated films and progress): https://rf-fieldwork.pages.dev/?lang=en
-- This tool's page (with a narrated film): https://rf-fieldwork.pages.dev/isf/?lang=en
+- Lab home (all tools, narrated films and progress): https://rf-fieldwork.com/?lang=en
+- This tool's page (with a narrated film): https://rf-fieldwork.com/isf/?lang=en
 
 Other open-source tools:
 
