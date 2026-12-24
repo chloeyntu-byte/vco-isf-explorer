@@ -305,6 +305,34 @@ class ApiTests(unittest.TestCase):
             self.assertEqual(api_worker.execute_isf(path), 4)
         self.assertEqual(service.start_run.call_args.args[0]['config']['point_selection'], ['runtime-point'])
 
+    def test_worker_matches_points_of_a_multi_valued_corner(self):
+        from isf_tool import api_worker
+        from vco_tbgen import effective
+
+        spec = self.prepare()['spec']
+        ext = spec['extensions']
+        ext['tbgen_spec']['corners'] = [{'name': 'warm', 'variables': {'BIAS': '1 2'}}]
+        planned = api.planned_points(spec)
+        path = self.root / 'api-jobs/job/manifest.json'
+        # Maestro reports the values of one corner as warm_0, warm_1.
+        points = [dict(id='low', corner='warm_0', parameters=dict(BIAS='1')),
+                  dict(id='high', corner='warm_1', parameters=dict(BIAS='2')),
+                  dict(id='other', corner='warm_9', parameters=dict(BIAS='2'))]
+        service = mock.Mock()
+        service.start_run.side_effect = RuntimeError('stop before native execution')
+        report = {'binding_fingerprint': 'binding', 'history_fingerprint': 'history'}
+        for old_generator in (False, True):
+            testbench.write(path, dict(
+                spec=spec, tbgen_run={'rdb': 'history.rdb'}, native_results={'status': 'completed', 'points': []},
+                materialized={'materialized': {'spec': ext['tbgen_spec']}}, planned_selection=[planned[1]],
+                issues=[], stage='isf', job={'state': 'running', 'coverage': {'expected': 1, 'completed': 0}}))
+            named = points if not old_generator else [dict(p, corner='warm') for p in points[:2]]
+            hidden = mock.patch.object(effective, 'corner_matches', None) if old_generator else mock.MagicMock()
+            with hidden, mock.patch('isf_tool.core.service.ToolService', return_value=service), mock.patch(
+                    'isf_tool.core.sweep_points.history_points', return_value=(report, named)):
+                self.assertEqual(api_worker.execute_isf(path), 4)
+            self.assertEqual(service.start_run.call_args.args[0]['config']['point_selection'], ['high'])
+
     def test_worker_distinguishes_analyzed_points_from_thermal_qualification(self):
         from isf_tool import api_worker
         spec = self.prepare()['spec']

@@ -67,6 +67,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
+      - run: python -B scripts/check_public_tree.py --release
       - run: python -m pip install build
       - run: python -m build --outdir "${RUNNER_TEMP}/isf-dist"
       - name: Replay the synthetic example from an isolated wheel

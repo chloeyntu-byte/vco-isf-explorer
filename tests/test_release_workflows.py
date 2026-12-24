@@ -1,9 +1,11 @@
 """Release boundaries exercised without native tools or proprietary evidence."""
 import copy
+import gzip
 import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -38,6 +40,23 @@ class ReleaseWorkflowTests(unittest.TestCase):
                 offenders.extend(f'{path.relative_to(ROOT)}:{i}' for i, line in enumerate(text.splitlines(), 1)
                                  if cjk.search(line))
         self.assertEqual([], offenders)
+
+    def test_scanner_checks_skill_and_compressed_fixture(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            scanner = root / 'scripts' / 'check_public_tree.py'
+            scanner.parent.mkdir()
+            shutil.copy2(ROOT / 'scripts' / scanner.name, scanner)
+            marker = '/ho' + 'me/private'
+            (root / 'menu.il').write_text(f'(load "{marker}")')
+            (root / 'fixture.json.gz').write_bytes(gzip.compress(json.dumps({'origin': marker}).encode()))
+            (root / 'private').mkdir()
+            (root / 'private/notes.md').write_text(marker)
+            result = subprocess.run([sys.executable, '-B', str(scanner)], text=True, capture_output=True)
+            self.assertEqual(1, result.returncode)
+            self.assertIn('menu.il', result.stderr)
+            self.assertIn('fixture.json.gz', result.stderr)
+            self.assertNotIn('notes.md', result.stderr)
 
     def test_optional_resource_wrapper_preserves_argv(self):
         from unittest import mock

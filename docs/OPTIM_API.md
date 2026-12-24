@@ -75,7 +75,7 @@ the source-closure gate independently of execution success.
 
 Every live evaluation needs an explicit owned `workspace`; it creates a new
 `optim-<uuid>` child. L0/L1, Maestro private replay, and generated private L2
-can use the optional `VCO_ISF_COMMAND_TEMPLATE` resource wrapper with
+can use the optional [resource wrapper](API.md#resource-wrappers) with
 `sim:slots`. Native L2 delegates resource coordination to the native
 and ISF stages so a parent does not hold a competing resource. Workers check root free space before acquiring results and refuse
 below 1.5 GiB. Native library writes remain confined to the owned workspace.
@@ -188,6 +188,8 @@ baseline when nondegradation is required, in addition to any absolute gain floor
 [The evaluator example](../examples/optim/design_lab_evaluator.py) shows how to
 supply references and independent constraints. The generic `ask_tell` adapter
 accepts an injected population generator with `ask` and `tell` methods.
+[The Crescendo example](../examples/optim/crescendo_ask_tell.py) wraps a
+configured `PopulationGenerator` with it.
 
 ```sh
 vco-isf optim evaluate design-ref.json --level L0 --calibration calibration.json --offset-hz 100000

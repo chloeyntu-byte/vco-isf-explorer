@@ -258,13 +258,13 @@ def compute_metrics(result, *, point=None, offset_hz=None, device=None):
             put('flicker.'+name,val,unit,definition,'workpoint.isf_i × m_'+suffix)
     harmonics=data.get('harmonics',[])
     if not harmonics:harmonics=[{'k':k} for k in range(4)]
-    qs=[complex(h['Q_real_V_rtHz'],h['Q_imag_V_rtHz']) if _number(h.get('Q_real_V_rtHz')) is not None and _number(h.get('Q_imag_V_rtHz')) is not None else None for h in harmonics]
+    qs=[complex(_number(h['Q_real_V_rtHz']),_number(h['Q_imag_V_rtHz'])) if _number(h.get('Q_real_V_rtHz')) is not None and _number(h.get('Q_imag_V_rtHz')) is not None else None for h in harmonics]
     total=sum(qs) if all(q is not None for q in qs) else None
     for h,q in zip(harmonics,qs):
         k=str(h['k'])
         put('flicker.c_k.'+k,(q*total.conjugate()).real/abs(total)**2 if total is not None and abs(total)>0 else None,'1','Re(Qk ΣQ*)/|ΣQ|²; signed coherent projection, not power share','harmonics.Q')
-        put('flicker.delta_k_deg.'+k,h.get('delta_k_deg'),'deg','arg(Mdyn,k / Mdc,k)','harmonics.delta_k_deg')
-        put('flicker.A_k.'+k,h.get('A_k'),'1','|Mdyn,k / Mdc,k|','harmonics.A_k')
+        put('flicker.delta_k_deg.'+k,_number(h.get('delta_k_deg')),'deg','arg(Mdyn,k / Mdc,k)','harmonics.delta_k_deg')
+        put('flicker.A_k.'+k,_number(h.get('A_k')),'1','|Mdyn,k / Mdc,k|','harmonics.A_k')
     thermal=summary.get('thermal_noise') or {}
     trusted=thermal.get('status')=='available'
     bands={}

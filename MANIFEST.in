@@ -6,5 +6,6 @@ recursive-include docs *.md *.png *.svg
 recursive-include examples *.py *.json *.csv
 recursive-include formats *.md *.json *.csv
 recursive-include scripts *.py *.il
+recursive-include tools *.py
 recursive-include tests *.py *.js *.scs *.txt *.md
 global-exclude *.py[cod] *.bak-*

@@ -122,6 +122,17 @@ class AnalyticMetrics(unittest.TestCase):
 
 
 class SyntheticMetrics(unittest.TestCase):
+    def test_harmonic_values_stored_as_text(self):
+        """Single-offset result files store the harmonic table as text; metrics and compare read numbers."""
+        from isf_tool.comparison import compare
+        for rec in self.records:
+            text = copy.deepcopy(rec['result'])
+            for row in text['harmonics']:
+                row.update({k: str(v) for k, v in row.items() if isinstance(v, float)})
+            self.assertEqual(compute_metrics(text)['flicker'], compute_metrics(rec['result'])['flicker'])
+            rows = [r for r in compare(rec['result'], text)['changes'] if r['metric'].startswith('Dynamic')]
+            self.assertTrue(rows and all(r['delta'] in (None, 0) for r in rows))
+
     @classmethod
     def setUpClass(cls):cls.records=synthetic_points()
 

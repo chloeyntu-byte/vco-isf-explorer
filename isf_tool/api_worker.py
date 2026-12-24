@@ -109,11 +109,17 @@ def execute_isf(path):
             if not points:
                 raise RuntimeError('No verified Maestro point identities for the new test')
             if row.get('planned_selection'):
-                from vco_tbgen.effective import numeric
+                from vco_tbgen import effective
                 import math
 
+                numeric = effective.numeric
+                # Maestro names the points of a multi-valued corner <corner>_<index>.
+                # TB Generator before 1.2.0 has no matcher for them.
+                corner_matches = getattr(effective, 'corner_matches', None) or (
+                    lambda actual, condition: actual == condition['corner'])
+
                 def matches(point, condition):
-                    if point['corner'] != condition['corner']:
+                    if not corner_matches(point['corner'], condition):
                         return False
                     parameters = point['parameters']
                     if condition.get('models'):

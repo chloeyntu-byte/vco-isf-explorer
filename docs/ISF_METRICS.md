@@ -164,3 +164,12 @@ workpoints, transferred correction and API/CLI selection. GUI tests are opt-in
 with `ISF_GUI_TEST=1` and an explicitly assigned private `DISPLAY`. They check
 1280×800 / 1600×1000 in both themes, real mapped table rows, region/marker links,
 context plots, and export. Existing calculation/thermal/adapter code is untouched.
+
+## Explain a simulated change
+
+Load the baseline result, choose the operating point and offset, then select the
+candidate result JSON with **Compare with…**. The workflow checks sample identity
+and modeled source scope. Inspect the matched flicker and thermal errors first,
+then compare the coherent Q_k projections, waveform symmetry, Γ RMS, swing,
+thermal input-band powers and HBnoise source shares. The matched errors show how
+much of the change the attribution explains.

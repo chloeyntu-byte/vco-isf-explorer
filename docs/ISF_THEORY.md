@@ -94,6 +94,13 @@ dc − dynamic = -6.020600 dB (dynamic modulation = 2 × DC).
 n=0 asymptotic slopes: −30 dB/dec below the corner, −20 dB/dec above it.
 These are analytic synthetic identities, not validation of any physical circuit.
 
+### Example sweep formulas
+
+For voltage index `i = 0, 1, 2` at VBIAS = 0.9, 1.0, 1.1 V and corner index `h = 0, 1` at 27 and 85 °C, f0 is
+`2.4 GHz × (1 + 0.02(i−1) − 0.012h)` and the differential peak swing is `0.9 + 0.07(i−1) − 0.04h` V. The
+second-harmonic transfer fraction is `0.06 + 0.06i + 0.03h`. The flicker-source ASD is scaled by
+`1 + 0.24h − 0.08(i−1)`. The synthetic matched reference uses a shift of `0.3 + 0.35h` dB.
+
 ## 5. UI presentation conventions
 
 1. The main phase-noise-versus-offset plot separates **input bands n** (§3.4), without flicker/thermal labels in the band legend. It also shows the power sum of included bands (bold), total HBnoise simulation PN (dashed), −30/−20 dB/dec reference lines, and fitted slopes in the legend.

@@ -177,13 +177,15 @@ their existing request and result schemas.
 
 ## Resource wrappers
 
-Set `VCO_ISF_COMMAND_TEMPLATE` to use a local resource wrapper. Without it,
-ISF launches its worker directly. The template is split into arguments using
+Set `VCO_ISF_COMMAND_TEMPLATE`, or `command_templates` in the
+[personal settings](OVERLAY.md), to use a local resource wrapper. Without
+either, ISF launches its worker directly. The template is split into arguments using
 shell-style quoting and run without a shell. Include `{resource}` and exactly
 one `{command}` as separate arguments. ISF expands `{command}` to the child
 argv and nests wrappers in resource order, with `lib:<library>` outside
 `sim:slots` for the native handoff and session guardian. Private optimizer
-acquisition uses `sim:slots` alone. The wrapper should run its child in the
+acquisition uses `sim:slots` alone, and the settings file can give it its own
+template. The wrapper should run its child in the
 foreground and return the child's exit status.
 
 ```sh

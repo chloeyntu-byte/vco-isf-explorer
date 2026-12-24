@@ -335,7 +335,7 @@ def evaluate(design_ref, *, level='L0', calibration=None, offsets_hz=(1e5,), dev
         write(work/'request.json', request)
         cmd = [sys.executable, '-B', '-m', 'isf_tool.optim.worker', str(work/'request.json')]
         if level != 'L2' or ref['kind'] == 'maestro' or ref.get('backend')=='private_netlist':
-            cmd = wrap_command(cmd, 'sim:slots')
+            cmd = wrap_command(cmd, 'sim:slots', purpose='optimizer')
         env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1',
                    PYTHONPATH=str(Path(__file__).resolve().parents[2])+os.pathsep+os.environ.get('PYTHONPATH', ''))
         with (work/'worker.log').open('w') as log:
