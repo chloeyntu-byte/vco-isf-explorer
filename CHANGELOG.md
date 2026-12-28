@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.3.1
 
+- Work with VCO Design Studio 1.3.8, whose modules moved into folders by layer: the generated Design Lab entry and the optimizer import them from their present place, or from the former one with an older Design Studio.
 - Keep personal settings in an optional overlay folder (`private/config/site.json` or `VCO_ISF_PRIVATE_ROOT`). Resource wrappers can be set there, with a separate template for optimizer acquisitions. See [personal settings](docs/OVERLAY.md).
 - Match selected points of a corner whose own variables hold several values. Maestro reports them as `<corner>_<index>`, which exact name comparison missed. Needs TB Generator 1.2.0 or later.
 - Add the portability audit (76 cases, also run by the tests), the corpus check, the tree check and the band-view capture under `scripts`, the topology and selection contract in `docs/P0_PORTABILITY.md`, a release checklist, and a Crescendo ask/tell example.
