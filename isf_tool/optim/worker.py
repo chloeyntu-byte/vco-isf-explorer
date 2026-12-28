@@ -13,13 +13,21 @@ import time
 from .api import read, write
 
 
-def module(root, name):
+def module(root, name, *fallbacks):
+    # Names are tried in order: new Design Lab location first, old location on ImportError.
     if not root:
         raise ValueError('design_lab_root or VCO_DESIGN_LAB_ROOT is required for live Design Lab evaluation')
     root = Path(root).resolve()
     sys.path.insert(0, str(root))
     try:
-        result = importlib.import_module(name)
+        names = (name,)+fallbacks
+        for name in names:
+            try:
+                result = importlib.import_module(name)
+                break
+            except ImportError:
+                if name == names[-1]:
+                    raise
         if not Path(result.__file__).resolve().is_relative_to(root):
             raise ValueError('External module identity collision: '+name)
         return result
@@ -56,7 +64,7 @@ def count_calls(work):
 def generated_run(request, work):
     ref, level = request['ref'], request['level']
     root = ref.get('design_lab_root') or os.environ.get('VCO_DESIGN_LAB_ROOT')
-    gen = module(root, 'vco_studio.generator')
+    gen = module(root, 'vco_studio.kernel.generator', 'vco_studio.generator')
     source = Path(ref['project_path']) if ref.get('project_path') else Path(ref['generated_dir'])/'project.json'
     project = read(source)
     if level == 'L2':
@@ -64,8 +72,8 @@ def generated_run(request, work):
         gen.generate(project, generated)
         if ref.get('backend')=='private_netlist':
             from .private import run
-            return run(generated,ref,work,request['offsets_hz'],module(root,'vco_studio.site'))
-        integration = module(root, 'vco_studio.integrations')
+            return run(generated,ref,work,request['offsets_hz'],module(root, 'vco_studio.kernel.site', 'vco_studio.site'))
+        integration = module(root, 'vco_studio.studio.integrations', 'vco_studio.integrations')
         # Use this checkout only in this disposable worker; no site/config edits.
         integration.TOOL_ROOTS['isf'] = Path(__file__).resolve().parents[2]
         if ref.get('tbgen_root'):
@@ -96,7 +104,7 @@ def generated_run(request, work):
         saves = sorted(set(v for v in nodes.values() if isinstance(v,str) and v!='0'))
         tb.write_text(tb.read_text()+'\nsave '+' '.join(saves)+'\n')
         row = read(manifest); row['files']['tb.scs'] = hashlib.sha256(tb.read_bytes()).hexdigest(); write(manifest, row)
-    sim = module(root, 'vco_studio.simulator')
+    sim = module(root, 'vco_studio.kernel.simulator', 'vco_studio.simulator')
     result = sim.run(generated, work/'simulation', timeout_s=ref.get('timeout_s',180))
     if result['status'] != 'measured':
         raise RuntimeError(result.get('error', 'HB failed'))
